@@ -21,7 +21,7 @@ Reference implementation showing how to integrate LoadFocus performance testing 
 
 Two patterns, both gating on the server-side verdict API (thresholds are configured on the test in LoadFocus, not in the pipeline):
 
-- **GitHub Actions** (`.github/workflows/main.yml`): the published action `loadfocus/loadtest-action@v1` (inputs: `apikey`, `testname`, `testtype` cloud|k6|jmeter, optional `teamid`). Source: `lfnew/integrations/github-action`.
+- **GitHub Actions** (`.github/workflows/main.yml`): the published action `loadfocushq/loadtest-action@v1` (inputs: `apikey`, `testname`, `testtype` cloud|k6|jmeter, optional `teamid`). Source: `lfnew/integrations/github-action`.
 - **CircleCI / GitLab / Azure / Bitbucket**: `scripts/loadfocus-gate.sh` (bash + curl + jq) against the public API under `/api/v1/{loadtests|jmetertests|k6tests}`: `POST /newtest/execute` (testrunname in query AND form body: cloud reads query, jmeter/k6 read formidable body) → `GET /` to resolve the new run id → poll `GET /state` until `finished` → `GET /verdict`, exiting non-zero on `fail` or on unevaluable configured thresholds (fail closed). Auth = `loadfocus-auth` header + optional `team-id` header.
 
 Required secrets/variables across all platforms: `LOADFOCUS_API_KEY`, `LOADFOCUS_TEAM_ID` (team id optional). Azure secret variables must be mapped into `env:` explicitly. The public API requires a paid plan.

@@ -35,7 +35,7 @@ jobs:
     # if the test's pass/fail thresholds (configured in the LoadFocus UI) are
     # breached. The test must already exist in your LoadFocus account.
     - name: Load test gate
-      uses: loadfocus/loadtest-action@v1
+      uses: loadfocushq/loadtest-action@v1
       with:
         apikey: ${{ secrets.LOADFOCUS_API_KEY }}
         testname: "MyTestName"

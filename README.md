@@ -50,11 +50,11 @@ All pipelines follow the same pattern:
 
 ## GitHub Actions: use the official action
 
-GitHub pipelines should use [`loadfocus/loadtest-action@v1`](https://github.com/loadfocus/loadtest-action), which wraps the trigger/poll/verdict flow:
+GitHub pipelines should use [`loadfocushq/loadtest-action@v1`](https://github.com/loadfocushq/loadtest-action), which wraps the trigger/poll/verdict flow:
 
 ```yaml
 - name: Load test gate
-  uses: loadfocus/loadtest-action@v1
+  uses: loadfocushq/loadtest-action@v1
   with:
     apikey: ${{ secrets.LOADFOCUS_API_KEY }}
     testname: "MyTestName"
