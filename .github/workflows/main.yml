@@ -28,6 +28,9 @@ jobs:
 
   performance-test:
     needs: build-and-test
+    # Skipped only in this examples repository, which has no LoadFocus API key or saved test.
+    # In your repository the condition is always true, so the gate runs: you can delete this line.
+    if: github.repository != 'loadfocushq/cicd-integration-examples'
     runs-on: ubuntu-latest
 
     steps:
