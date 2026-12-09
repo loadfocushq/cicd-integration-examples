@@ -31,24 +31,16 @@ stages:
   - job: PerformanceTest
     displayName: 'Performance Test with LoadFocus'
     steps:
-    - task: NodeTool@0
-      inputs:
-        versionSpec: '16.x'
-      displayName: 'Install Node.js'
-    
+    # Triggers a saved LoadFocus test via the public API, polls until the run
+    # finishes, then fails the job if the test's pass/fail thresholds are
+    # breached. LOADFOCUS_API_KEY and LOADFOCUS_TEAM_ID are secret pipeline
+    # variables (or a variable group) and must be mapped into env explicitly.
     - script: |
-        npm install -g @loadfocus/loadfocus-api-client
-      displayName: 'Install LoadFocus API Client'
-    
-    - script: |
-        loadfocus-api config set --apikey $(LOADFOCUS_API_KEY) --teamid $(LOADFOCUS_TEAM_ID)
-      displayName: 'Configure LoadFocus API Client'
-    
-    - script: |
-        loadfocus-api jmeter run-test \
-          --name "MyTestName" \
-          --thresholds "avgResponseTime<=500,errorRate<=1,p95<=750"
-      displayName: 'Run Performance Tests'
+        LOADFOCUS_TEST_NAME="MyTestName" LOADFOCUS_TEST_TYPE="jmetertests" bash scripts/loadfocus-gate.sh
+      displayName: 'LoadFocus load test gate'
+      env:
+        LOADFOCUS_API_KEY: $(LOADFOCUS_API_KEY)
+        LOADFOCUS_TEAM_ID: $(LOADFOCUS_TEAM_ID)
 
 - stage: Deploy
   displayName: 'Deploy'

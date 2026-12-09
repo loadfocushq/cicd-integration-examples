@@ -7,17 +7,15 @@ pipelines:
         script:
           - npm install
           - npm test
+    # Triggers a saved LoadFocus test via the public API, polls until the run
+    # finishes, then fails the step if the test's pass/fail thresholds are
+    # breached. LOADFOCUS_API_KEY and LOADFOCUS_TEAM_ID are secured repository
+    # variables (Repository settings > Repository variables).
     - step:
-        name: Performance Test with LoadFocus Agent
+        name: LoadFocus load test gate
         script:
-          # Install LoadFocus Agent CLI
-          - npm install -g @loadfocus/loadfocus-api-client
-          
-          # Configure LoadFocus Agent
-          - loadfocus-api config set --apikey $LOADFOCUS_API_KEY --teamid $LOADFOCUS_TEAM_ID
-          
-          # Run Performance Tests using the agent
-          - loadfocus-api jmeter run-test --name "MyTestName" --thresholds "avgResponseTime<=500,errorRate<=1,p95<=750"          
+          - apt-get update -qq && apt-get install -y -qq jq
+          - LOADFOCUS_TEST_NAME="MyTestName" LOADFOCUS_TEST_TYPE="jmetertests" bash scripts/loadfocus-gate.sh
     - step:
         name: Deploy
         deployment: production

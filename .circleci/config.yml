@@ -26,18 +26,16 @@ jobs:
       - image: cimg/node:16.20
     steps:
       - checkout
+      # Triggers a saved LoadFocus test via the public API, polls until the
+      # run finishes, then fails the job if the test's pass/fail thresholds
+      # are breached. LOADFOCUS_API_KEY and LOADFOCUS_TEAM_ID come from the
+      # loadfocus-context context.
       - run:
-          name: Install LoadFocus API Client
-          command: npm install -g @loadfocus/loadfocus-api-client
-      - run:
-          name: Configure LoadFocus API Client
-          command: loadfocus-api config set --apikey ${LOADFOCUS_API_KEY} --teamid ${LOADFOCUS_TEAM_ID}
-      - run:
-          name: Run Performance Tests
+          name: LoadFocus load test gate
           command: |
-            loadfocus-api jmeter run-test \
-              --name "Apr_2_2025_11_32_PM" \
-              --thresholds "avgResponseTime<=500,errorRate<=1,p95<=750"
+            LOADFOCUS_TEST_NAME="MyTestName" \
+            LOADFOCUS_TEST_TYPE="jmetertests" \
+            bash scripts/loadfocus-gate.sh
 
   deploy:
     docker:

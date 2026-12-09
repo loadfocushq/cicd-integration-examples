@@ -29,27 +29,18 @@ jobs:
   performance-test:
     needs: build-and-test
     runs-on: ubuntu-latest
-    
+
     steps:
-    - uses: actions/checkout@v3
-    
-    - name: Set up Node.js
-      uses: actions/setup-node@v3
+    # Runs a saved LoadFocus test, waits for it to finish, and fails the job
+    # if the test's pass/fail thresholds (configured in the LoadFocus UI) are
+    # breached. The test must already exist in your LoadFocus account.
+    - name: Load test gate
+      uses: loadfocus/loadtest-action@v1
       with:
-        node-version: '16'
-        cache: 'npm'
-    
-    - name: Install LoadFocus API Client
-      run: npm install -g @loadfocus/loadfocus-api-client
-    
-    - name: Configure LoadFocus API Client
-      run: loadfocus-api config set --apikey ${{ secrets.LOADFOCUS_API_KEY }} --teamid ${{ secrets.LOADFOCUS_TEAM_ID }}
-    
-    - name: Run Performance Tests
-      run: |
-        loadfocus-api jmeter run-test \
-          --name "MyTestName" \
-          --thresholds "avgResponseTime<=500,errorRate<=1,p95<=750"
+        apikey: ${{ secrets.LOADFOCUS_API_KEY }}
+        testname: "MyTestName"
+        testtype: jmeter                          # cloud | k6 | jmeter
+        teamid: ${{ secrets.LOADFOCUS_TEAM_ID }}  # optional, defaults to the key's default team
 
   deploy:
     needs: performance-test
